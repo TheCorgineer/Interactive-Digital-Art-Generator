@@ -8,9 +8,17 @@ Height = 760
 
 pygame.init()
 
+class ParticleGenerator:
 
 
 
+class DigitalRainGenerator:
+
+
+
+class GeometricGenerator:
+
+    
 
 class ArtGenerator:
 
