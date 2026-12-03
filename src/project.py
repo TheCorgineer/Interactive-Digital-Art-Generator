@@ -12,8 +12,14 @@ pygame.init()
 
 
 
+class ArtGenerator:
 
+    def __init__(self):
+        self.screen = pygame.display.set_mode((Width,Height))
 
+def main():
+    app = ArtGenerator()
+    app.run()
 
 if __name__ == "__main__":
     main()
