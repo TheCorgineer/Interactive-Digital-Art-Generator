@@ -2,7 +2,11 @@ import pygame
 import random
 import math
 
+Width = 1200
 
+Height = 760
+
+pygame.init()
 
 
 
