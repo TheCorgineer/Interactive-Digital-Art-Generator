@@ -18,9 +18,48 @@ PALETTES = [
 PALETTE_NAMES = ["Neon", "Ocean", "Sunset", "Forest", "Mono"]
 STYLE_NAMES = ["Particle Trails", "Digital Rain", "Geometric"]
 
-class ParticleGenerator:
+def make_particles(count):
+    """Create particles with random positions and movement."""
+    particles = []
+    for _ in range(count):
+        angle = random.uniform(0, math.tau)
+        speed = random.uniform(0.5, 1.8)
+        particles.append({
+            "x": random.randint(PANEL, WIDTH),
+            "y": random.randint(0, HEIGHT),
+            "vx": math.cos(angle) * speed,
+            "vy": math.sin(angle) * speed,
+            "trail": [],
+        })
+    return particles
 
 
+def update_particles(particles, speed):
+    """Move particles and remember their recent positions."""
+    for p in particles:
+        p["trail"].append((int(p["x"]), int(p["y"])))
+        if len(p["trail"]) > 18:
+            p["trail"].pop(0)
+
+        p["x"] += p["vx"] * speed
+        p["y"] += p["vy"] * speed
+
+        if p["x"] < PANEL or p["x"] > WIDTH:
+            p["vx"] *= -1
+        if p["y"] < 0 or p["y"] > HEIGHT:
+            p["vy"] *= -1
+
+
+def draw_particles(surface, particles, colors):
+    """Draw particles and their fading trails."""
+    for index, p in enumerate(particles):
+        color = colors[index % len(colors)]
+        trail = p["trail"]
+        for i in range(1, len(trail)):
+            fade = i / len(trail)
+            faded = tuple(int(c * fade) for c in color)
+            pygame.draw.line(surface, faded, trail[i - 1], trail[i], 2)
+        pygame.draw.circle(surface, color, (int(p["x"]), int(p["y"])), 3)
     
 class DigitalRainGenerator:
 
