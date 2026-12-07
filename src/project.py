@@ -19,7 +19,6 @@ PALETTE_NAMES = ["Neon", "Ocean", "Sunset", "Forest", "Mono"]
 STYLE_NAMES = ["Particle Trails", "Digital Rain", "Geometric"]
 
 def make_particles(count):
-    """Create particles with random positions and movement."""
     particles = []
     for _ in range(count):
         angle = random.uniform(0, math.tau)
@@ -35,7 +34,6 @@ def make_particles(count):
 
 
 def update_particles(particles, speed):
-    """Move particles and remember their recent positions."""
     for p in particles:
         p["trail"].append((int(p["x"]), int(p["y"])))
         if len(p["trail"]) > 18:
@@ -51,7 +49,6 @@ def update_particles(particles, speed):
 
 
 def draw_particles(surface, particles, colors):
-    """Draw particles and their fading trails."""
     for index, p in enumerate(particles):
         color = colors[index % len(colors)]
         trail = p["trail"]
@@ -61,22 +58,7 @@ def draw_particles(surface, particles, colors):
             pygame.draw.line(surface, faded, trail[i - 1], trail[i], 2)
         pygame.draw.circle(surface, color, (int(p["x"]), int(p["y"])), 3)
     
-class DigitalRainGenerator:
 
-
-
-class GeometricGenerator:
-
-    
-
-class ArtGenerator:
-
-    def __init__(self):
-        self.screen = pygame.display.set_mode((Width,Height))
-
-def main():
-    app = ArtGenerator()
-    app.run()
 
 if __name__ == "__main__":
     main()
