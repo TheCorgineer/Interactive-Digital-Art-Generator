@@ -57,8 +57,36 @@ def draw_particles(surface, particles, colors):
             faded = tuple(int(c * fade) for c in color)
             pygame.draw.line(surface, faded, trail[i - 1], trail[i], 2)
         pygame.draw.circle(surface, color, (int(p["x"]), int(p["y"])), 3)
-    
 
+    
+def make_rain(count):
+    columns = []
+    for i in range(count):
+        columns.append({
+            "x": PANEL + i * max(8, (WIDTH - PANEL) // count),
+            "y": random.randint(-HEIGHT, 0),
+            "speed": random.uniform(2, 5),
+            "length": random.randint(8, 20),
+        })
+    return columns
+
+
+def draw_rain(surface, columns, colors, speed, font):
+    characters = "0123456789"
+    for i, column in enumerate(columns):
+        column["y"] += column["speed"] * speed
+        color = colors[i % len(colors)]
+        for n in range(column["length"]):
+            y = int(column["y"] - n * 17)
+            if 0 <= y < HEIGHT:
+                char = random.choice(characters)
+                shade = max(55, 255 - n * 11)
+                text_color = tuple(int(c * shade / 255) for c in color)
+                surface.blit(font.render(char, True, text_color),
+                             (column["x"], y))
+        if column["y"] - column["length"] * 17 > HEIGHT:
+            column["y"] = random.randint(-300, -20)
+            column["speed"] = random.uniform(2, 5)
 
 if __name__ == "__main__":
     main()
