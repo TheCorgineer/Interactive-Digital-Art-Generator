@@ -147,5 +147,94 @@ def main():
     add_button(15, 440, 220, 34, "Pause / Resume", lambda: toggle_pause())
     add_button(15, 485, 220, 34, "Save PNG", lambda: save_artwork(screen))
 
+    def set_style(value):
+        nonlocal style
+        style = value
+
+    def change_palette(amount):
+        nonlocal palette
+        palette = (palette + amount) % len(PALETTES)
+
+    def change_speed(amount):
+        nonlocal speed
+        speed = max(0.2, min(3.0, speed + amount))
+
+    def change_density(amount):
+        nonlocal density, particles, rain
+        density = max(10, min(120, density + amount))
+        particles = make_particles(density)
+        rain = make_rain(max(8, density // 3))
+
+    def toggle_pause():
+        nonlocal paused
+        paused = not paused
+
+    running = True
+    while running:
+        dt = clock.tick(FPS) / 1000
+        mouse = pygame.mouse.get_pos()
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    running = False
+                elif event.key == pygame.K_SPACE:
+                    toggle_pause()
+                elif event.key == pygame.K_s:
+                    save_artwork(screen)
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                for rect, label, action in buttons:
+                    if rect.collidepoint(event.pos):
+                        action()
+                        break
+
+        colors = PALETTES[palette]
+        screen.fill((9, 12, 22))
+        pygame.draw.rect(screen, (20, 25, 39), (0, 0, PANEL, HEIGHT))
+        pygame.draw.line(screen, (55, 65, 85), (PANEL, 0), (PANEL, HEIGHT), 2)
+
+        title = font.render("ART GENERATOR", True, (240, 242, 248))
+        screen.blit(title, (15, 25))
+        screen.blit(small_font.render("Visual style", True, (165, 175, 195)), (15, 68))
+        for rect, label, action in buttons:
+            selected = (label == STYLE_NAMES[style])
+            draw_button(screen, rect, label, small_font, selected)
+
+        info = [
+            f"Palette: {PALETTE_NAMES[palette]}",
+            f"Speed: {speed:.1f}",
+            f"Density: {density}",
+            "SPACE: pause",
+            "S: save image",
+        ]
+        for i, line in enumerate(info):
+            screen.blit(small_font.render(line, True, (190, 198, 215)),
+                        (15, 550 + i * 25))
+
+        if not paused:
+            elapsed += dt
+            if style == 0:
+                update_particles(particles, speed)
+            elif style == 1:
+                # Rain movement is handled while drawing.
+                pass
+
+        if style == 0:
+            draw_particles(screen, particles, colors)
+        elif style == 1:
+            draw_rain(screen, rain, colors, speed if not paused else 0, small_font)
+        else:
+            draw_geometric(screen, colors, elapsed, speed, max(3, density // 10))
+
+        if paused:
+            message = font.render("PAUSED", True, (255, 255, 255))
+            screen.blit(message, message.get_rect(center=(PANEL + (WIDTH - PANEL) // 2, 35)))
+
+        pygame.display.flip()
+
+    pygame.quit()    
+
 if __name__ == "__main__":
     main()
