@@ -105,5 +105,23 @@ def draw_geometric(surface, colors, elapsed, speed, density):
         pygame.draw.polygon(surface, color, points, 2)
         pygame.draw.circle(surface, color, (center_x, center_y), radius, 1)
 
+
+def main():
+    pygame.init()
+    screen = pygame.display.set_mode((WIDTH, HEIGHT))
+    pygame.display.set_caption("Interactive Digital Art Generator")
+    clock = pygame.time.Clock()
+    font = pygame.font.SysFont("consolas", 18)
+    small_font = pygame.font.SysFont("consolas", 15)
+
+    style = 0
+    palette = 0
+    speed = 1.0
+    density = 60
+    paused = False
+    elapsed = 0
+    particles = make_particles(density)
+    rain = make_rain(max(8, density // 3))
+
 if __name__ == "__main__":
     main()
