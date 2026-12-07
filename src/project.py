@@ -106,6 +106,14 @@ def draw_geometric(surface, colors, elapsed, speed, density):
         pygame.draw.circle(surface, color, (center_x, center_y), radius, 1)
 
 
+def draw_button(surface, rect, label, font, selected=False):
+    color = (55, 95, 140) if selected else (38, 45, 62)
+    pygame.draw.rect(surface, color, rect, border_radius=7)
+    pygame.draw.rect(surface, (75, 90, 115), rect, 1, border_radius=7)
+    image = font.render(label, True, (240, 242, 248))
+    surface.blit(image, image.get_rect(center=rect.center))
+
+
 def main():
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -122,6 +130,22 @@ def main():
     elapsed = 0
     particles = make_particles(density)
     rain = make_rain(max(8, density // 3))
+
+    buttons = []
+    def add_button(x, y, w, h, label, action):
+        buttons.append((pygame.Rect(x, y, w, h), label, action))
+    
+    for i, name in enumerate(STYLE_NAMES):
+        add_button(15, 90 + i * 45, 220, 34, name,
+                   lambda selected=i: set_style(selected))
+    add_button(15, 250, 105, 34, "Prev color", lambda: change_palette(-1))
+    add_button(130, 250, 105, 34, "Next color", lambda: change_palette(1))
+    add_button(15, 325, 105, 34, "Speed -", lambda: change_speed(-0.2))
+    add_button(130, 325, 105, 34, "Speed +", lambda: change_speed(0.2))
+    add_button(15, 370, 105, 34, "Fewer", lambda: change_density(-10))
+    add_button(130, 370, 105, 34, "More", lambda: change_density(10))
+    add_button(15, 440, 220, 34, "Pause / Resume", lambda: toggle_pause())
+    add_button(15, 485, 220, 34, "Save PNG", lambda: save_artwork(screen))
 
 if __name__ == "__main__":
     main()
