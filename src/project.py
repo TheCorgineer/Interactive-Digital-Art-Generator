@@ -88,5 +88,22 @@ def draw_rain(surface, columns, colors, speed, font):
             column["y"] = random.randint(-300, -20)
             column["speed"] = random.uniform(2, 5)
 
+
+def draw_geometric(surface, colors, elapsed, speed, density):
+    """Draw rotating rings of simple geometric shapes."""
+    center_x = PANEL + (WIDTH - PANEL) // 2
+    center_y = HEIGHT // 2
+    for ring in range(1, density + 1):
+        radius = ring * 28
+        points = []
+        sides = 6
+        for side in range(sides):
+            angle = elapsed * speed * 0.5 + side * math.tau / sides + ring * 0.2
+            points.append((center_x + math.cos(angle) * radius,
+                           center_y + math.sin(angle) * radius))
+        color = colors[ring % len(colors)]
+        pygame.draw.polygon(surface, color, points, 2)
+        pygame.draw.circle(surface, color, (center_x, center_y), radius, 1)
+
 if __name__ == "__main__":
     main()
