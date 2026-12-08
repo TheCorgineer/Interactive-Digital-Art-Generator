@@ -114,6 +114,13 @@ def draw_button(surface, rect, label, font, selected=False):
     surface.blit(image, image.get_rect(center=rect.center))
 
 
+def save_artwork(screen):
+    """Save only the artwork area, not the control panel."""
+    artwork = screen.subsurface((PANEL, 0, WIDTH - PANEL, HEIGHT))
+    pygame.image.save(artwork, "my_artwork.png")
+    print("Saved artwork as my_artwork.png")
+
+
 def main():
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
